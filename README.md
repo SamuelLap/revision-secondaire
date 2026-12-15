@@ -12,4 +12,4 @@ Chaque page est un fichier HTML autonome, sans installation. Le progrès est gar
 1. Settings → General → Danger Zone → Change visibility → Public
 2. Settings → Pages → Source : « Deploy from a branch », branche `main`, dossier `/ (root)` → Save
 
-L'adresse sera `https://samuellap.github.io/revision-sciences/`.
+L'adresse sera `https://samuellap.github.io/revision-secondaire/`.
