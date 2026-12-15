@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Révision : aliments et digestion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: encourageant, clair, pour un élève de secondaire 3
+   IDEA: un tube digestif qu'on remplit en jouant, comme un cahier d'exercices vivant
+   PICTURE: le trajet des aliments dessiné, qui s'allume étape par étape
+   COLOUR/TYPE: blanc, encre aubergine, tomate en accent, vert légume; Nunito
+   LAYOUT: onglets d'activités en haut, une activité à la fois en grand */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16131d);--ink:light-dark(#221c30,#f2eff8);--mut:light-dark(#625b72,#b3abc4);
+--acc:light-dark(#e2412f,#ff7a63);--grn:light-dark(#178a5c,#4fd49b);--pan:light-dark(#fff0ec,#2a1d24);--pan2:light-dark(#eaf7f0,#162a22);--line:light-dark(#e6e1ec,#352e42)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3.5vw,48px) max(5vw,16px)}
+.wrap{max-width:900px;margin:0 auto}
+h1{font-size:clamp(28px,5vw,42px);line-height:1.05;margin:0 0 6px;font-weight:900;text-wrap:balance}
+.sub{color:var(--mut);margin:0 0 18px}
+.tabs,.chips{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;color:inherit;cursor:pointer;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--bg);padding:8px 16px;font-weight:700}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chips{margin:14px 0 0}.chips button{min-height:40px;padding:6px 14px;font-size:15px;border-radius:999px}
+.chips button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.view{display:none}.view.on{display:block}
+.card{perspective:1200px;margin:22px 0 14px}
+.inner{position:relative;min-height:260px;transition:transform .45s;transform-style:preserve-3d;cursor:pointer}
+.flip .inner{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border-radius:20px;padding:28px;display:flex;flex-direction:column;justify-content:center;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.front{background:var(--pan);font-size:clamp(20px,3.2vw,28px);font-weight:800;line-height:1.25}
+.back{background:var(--pan2);transform:rotateY(180deg);font-size:19px;white-space:pre-line}
+.tag{font-size:13px;font-weight:800;color:var(--mut);margin-bottom:10px}
+.hint{font-size:14px;color:var(--mut);font-weight:600;margin-top:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.good{background:var(--grn);border-color:var(--grn);color:#fff}
+.bad{background:var(--acc);border-color:var(--acc);color:#fff}
+.meter{height:10px;border-radius:9px;background:var(--line);overflow:hidden;margin:6px 0 4px}.meter i{display:block;height:100%;background:var(--grn);transition:width .3s}
+.small{font-size:14px;color:var(--mut)}
+.q{font-size:clamp(20px,3vw,26px);font-weight:800;line-height:1.25;margin:22px 0 16px}
+.opts{display:grid;gap:10px}.opts button{text-align:left;padding:12px 16px;font-weight:600}
+.opts .ok{background:var(--grn);border-color:var(--grn);color:#fff}.opts .no{background:var(--acc);border-color:var(--acc);color:#fff}
+.box{background:var(--pan);border-radius:18px;padding:20px 22px;margin:18px 0}
+.box.g{background:var(--pan2)}
+.order{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:24px;margin-top:20px;align-items:start}
+.pool{display:flex;flex-wrap:wrap;gap:10px}
+.shake{animation:sh .35s}@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+svg text{font:700 15px Nunito,sans-serif;fill:var(--ink)}
+.mn{font-size:20px;font-weight:800;line-height:1.4}.mn b{color:var(--acc);font-size:1.15em}
+.foot{font-size:13px;color:var(--mut);padding-bottom:30px}
+@media(max-width:640px){.order{grid-template-columns:1fr}.inner{min-height:300px}.face{padding:22px}}
+@media(prefers-reduced-motion:reduce){.inner{transition:none}.shake{animation:none}}
+</style>
+</head>
+<body>
+<div class="band"><div class="wrap">
+<h1>Aliments et système digestif</h1>
+<p class="sub">Science, secondaire 3 · Chapitre 2. Choisis une activité, puis le bloc à réviser.</p>
+<div class="tabs" id="tabs">
+<button data-v="cartes" aria-pressed="true">Cartes-éclair</button>
+<button data-v="quiz" aria-pressed="false">Quiz</button>
+<button data-v="ordre" aria-pressed="false">Le trajet</button>
+<button data-v="trucs" aria-pressed="false">Trucs pour retenir</button>
+<button data-v="progres" aria-pressed="false">Mon progrès</button>
+</div>
+<div class="chips" id="chips">
+<button data-c="T" aria-pressed="true">Tout</button>
+<button data-c="A" aria-pressed="false">Aliments et constituants</button>
+<button data-c="N" aria-pressed="false">Organes et glandes</button>
+<button data-c="F" aria-pressed="false">Fonctions et digestion</button>
+</div>
+
+<section class="view on" id="cartes">
+<div class="card" id="card"><div class="inner"><div class="face front"><div class="tag" id="ftag"></div><div id="fq"></div><div class="hint">Touche la carte pour voir la réponse</div></div><div class="face back" id="fa"></div></div></div>
+<div class="row"><button class="good" id="knew">Je le savais</button><button class="bad" id="again">À revoir</button><button id="restart">Recommencer</button>
+<label class="small" style="display:flex;gap:8px;align-items:center;min-height:44px"><input type="checkbox" id="focus" style="width:20px;height:20px"> Seulement mes cartes à revoir et nouvelles</label></div>
+<div class="meter"><i id="fbar"></i></div><div class="small" id="fstat"></div>
+</section>
+
+<section class="view" id="quiz"><div id="qz"></div></section>
+
+<section class="view" id="ordre">
+<p>Touche les organes <b>dans l'ordre</b> où la nourriture les traverse, de l'entrée à la sortie.</p>
+<div class="order"><div><div class="pool" id="pool"></div><p class="small" id="ostat"></p><button id="oreset">Mélanger et recommencer</button></div>
+<svg viewBox="0 0 300 470" id="tube" role="img" aria-label="Trajet des aliments"></svg></div>
+</section>
+
+<section class="view" id="trucs">
+<div class="box"><div class="small">Le trajet des aliments, dans l'ordre</div>
+<p class="mn"><b>B</b>ébé <b>P</b>ingouin <b>O</b>se <b>E</b>ntrer <b>I</b>ci, <b>G</b>ros <b>R</b>equin <b>A</b>rrive</p>
+<p>Bouche · Pharynx · Œsophage · Estomac · Intestin grêle · Gros intestin · Rectum · Anus</p></div>
+<div class="box"><div class="small">Les 6 constituants alimentaires</div>
+<p class="mn"><b>G</b>ros <b>P</b>ingouins <b>L</b>ents <b>M</b>angent <b>V</b>ite l'<b>E</b>au</p>
+<p>Glucides · Protéines · Lipides · Minéraux · Vitamines · Eau</p></div>
+<div class="box g"><div class="small">Les 5 glandes, en suivant le trajet</div>
+<p>Bouche → <b>glandes salivaires</b> (salive)<br>Estomac → <b>glandes gastriques</b> (suc gastrique)<br>Intestin grêle → <b>foie</b> (bile), <b>pancréas</b> (suc pancréatique), <b>glandes intestinales</b> (suc intestinal)</p>
+<p class="small">Piège : la vésicule biliaire n'est pas une glande. C'est un réservoir qui entrepose la bile fabriquée par le foie.</p></div>
+<div class="box g"><div class="small">Le voyage d'une pointe de pizza</div>
+<p>La <b>croûte</b> (glucides) commence à être digérée dans la <b>bouche</b> par la salive.<br>
+Le <b>fromage</b> (protéines) commence dans l'<b>estomac</b> avec le suc gastrique.<br>
+Le <b>gras</b> (lipides) est préparé par la <b>bile</b>.<br>
+Dans l'<b>intestin grêle</b>, le suc pancréatique et le suc intestinal terminent le travail : glucides simples, acides aminés, acides gras et glycérol sont absorbés.<br>
+Le <b>gros intestin</b> récupère l'eau, et les résidus sortent par l'anus.</p></div>
+<div class="box"><div class="small">Les chiffres</div>
+<p>Pharynx 13 cm · Œsophage 25 cm · Estomac 25 cm · Intestin grêle 6 à 7 m · Gros intestin 1,5 m · Rectum 15 cm · Anus 3 cm · Pancréas 15 cm</p></div>
+</section>
+<section class="view" id="progres">
+<div id="pg"></div>
+<div class="box"><div class="small">Sauvegarde</div>
+<p>Le progrès est gardé automatiquement dans ce navigateur, sur cet appareil. Pour le transférer vers un autre appareil, copie ton code ici, puis colle-le sur l'autre appareil.</p>
+<div class="row"><button id="exp">Copier mon code de progrès</button><span class="small" id="expmsg"></span></div>
+<textarea id="code" rows="3" style="width:100%;margin-top:12px;font:15px monospace;border-radius:12px;border:2px solid var(--line);padding:10px;background:var(--bg);color:var(--ink)" placeholder="Colle un code de progrès ici"></textarea>
+<div class="row" style="margin-top:10px"><button id="imp">Charger ce code</button><button class="bad" id="rst">Effacer tout mon progrès</button><span class="small" id="impmsg"></span></div></div>
+</section>
+<p class="foot">Contenu tiré des notes de cours de l'élève (pages 6 à 16).</p>
+</div></div>
+<script>
+{
+const C=[
+["A","Un aliment, c'est…","Une substance dont l'ingestion contribue au maintien de la vie."],
+["A","À quoi sert le guide alimentaire canadien (GAC)?","Présenter les recommandations en alimentation, promouvoir une alimentation saine et réduire les risques de maladies liées à l'alimentation."],
+["A","Les 3 grandes catégories d'aliments du GAC (2019)","1. Légumes et fruits\n2. Aliments protéinés\n3. Aliments à grains entiers\n(Et l'eau comme boisson de choix)"],
+["A","Les proportions de l'assiette du GAC","½ légumes et fruits\n¼ aliments protéinés\n¼ aliments à grains entiers"],
+["A","Exemples de légumes et fruits","Banane, bleuets, pois, patate, brocoli…"],
+["A","Exemples d'aliments protéinés","Viande, poisson, noix, légumineuses, œufs, produits laitiers, tofu…"],
+["A","Exemples d'aliments à grains entiers","Riz brun, avoine, quinoa, pain et pâtes de grains entiers, orge…"],
+["A","Un constituant alimentaire, c'est…","Une substance nutritive contenue dans les aliments et utilisée par l'organisme pour répondre à ses besoins."],
+["A","Les 6 constituants alimentaires","Glucides, protéines, lipides, minéraux, vitamines, eau"],
+["A","Les 3 sortes de glucides","Simples : glucose, fructose\nDoubles : sucre de table, lactose\nComplexes : amidon, fibres alimentaires"],
+["A","Les protéines sont des chaînes de…","D'acides aminés"],
+["A","Les lipides sont constitués principalement…","D'acides gras (ce sont des matières grasses)"],
+["A","Les minéraux, c'est quoi? Exemples?","Des substances d'origine minérale : fer, calcium, potassium, sodium"],
+["A","Les vitamines, c'est quoi?","De petites molécules indispensables en faible quantité dans l'organisme"],
+["A","L'eau, c'est quoi?","Une molécule simple essentielle au bon fonctionnement de l'organisme"],
+["A","Rôles des glucides","• Source d'énergie\n• Élimination des matières fécales (fibres)"],
+["A","Rôles des protéines","• Construction et réparation des tissus\n• Réactions chimiques (transport, etc.)\n• Source d'énergie"],
+["A","Rôles des lipides","• Source d'énergie\n• Protection des organes et isolation contre le froid\n• Composent les hormones et les membranes cellulaires"],
+["A","Rôles des minéraux","• Constitution des tissus\n• Propagation de l'influx nerveux\n• Transport de l'oxygène dans le sang (fer)\n• Réactions chimiques"],
+["A","Rôles des vitamines","• Contribuent à des réactions chimiques\n• Chacune a un rôle précis (B12 : production des globules rouges)"],
+["A","Rôles de l'eau","• Solvant pour les réactions chimiques\n• Maintien de la température corporelle\n• Transport de substances dans l'organisme"],
+["A","Sources des glucides","Légumes et fruits (simples et doubles)\nAliments à grains entiers (amidon et fibres)"],
+["A","Sources des lipides","Huile de canola, certains produits laitiers, graisse animale, noix, frites, œufs, saumon"],
+["A","Sources des minéraux","Banane, brocoli, lentilles, pois chiches, fromage, poissons"],
+["A","Sources des vitamines","Aliments variés : orange (C), épinard (A), œufs (D)"],
+["N","Le système digestif, c'est…","Le système qui transforme les aliments en nutriments absorbables et qui élimine les résidus non digérés."],
+["N","Le trajet des aliments, dans l'ordre","Bouche → pharynx → œsophage → estomac → intestin grêle → gros intestin → rectum → anus"],
+["N","Bouche","Permet d'introduire les aliments dans le corps."],
+["N","Pharynx","Cavité en entonnoir d'environ 13 cm qui relie la bouche et les fosses nasales. Il débouche sur l'œsophage et la trachée."],
+["N","Œsophage","Conduit musculaire d'environ 25 cm qui relie le pharynx à l'estomac."],
+["N","Estomac","Poche en forme de J sous le poumon gauche, environ 25 cm. Il stocke les aliments et poursuit leur dégradation."],
+["N","Intestin grêle","Tube étroit de 6 à 7 m, constitué de villosités. C'est là que se font la digestion des aliments et l'absorption des nutriments."],
+["N","Gros intestin","Tube d'environ 1,5 m qui entoure l'intestin grêle. Il absorbe l'eau et certaines vitamines, et évacue les fèces."],
+["N","Rectum","Tube d'environ 15 cm qui entrepose les matières fécales jusqu'à leur élimination."],
+["N","Anus","Canal d'environ 3 cm fait de muscles circulaires appelés sphincters."],
+["N","Glandes salivaires","Trois principales glandes qui déversent constamment de la salive dans la bouche."],
+["N","Pancréas","Derrière l'estomac, environ 15 cm. Il sécrète le suc pancréatique, qui facilite la dégradation des aliments."],
+["N","Vésicule biliaire","Réservoir qui entrepose la bile jusqu'à ce qu'elle soit déversée dans l'intestin grêle."],
+["N","Glandes intestinales","Situées au creux des villosités de l'intestin grêle. Elles sécrètent le suc intestinal."],
+["N","Glandes gastriques","Tapissent la paroi interne de l'estomac. Elles sécrètent le suc gastrique."],
+["N","Foie","Plus grosse glande de l'organisme. Il sécrète la bile, qui facilite la digestion."],
+["N","La luette et l'épiglotte","La luette se soulève pour bloquer les fosses nasales; l'épiglotte s'abaisse pour fermer la trachée."],
+["N","Les 5 glandes du système digestif","Glandes salivaires, glandes gastriques, foie, pancréas, glandes intestinales"],
+["F","Les 2 mécanismes qui font avancer la nourriture","La déglutition et le péristaltisme"],
+["F","Déglutition","Action d'avaler les substances ingérées."],
+["F","Péristaltisme","Ensemble des mouvements du tube digestif qui font avancer la nourriture de l'œsophage jusqu'à l'anus.\nLieux : œsophage, estomac, intestin grêle, gros intestin"],
+["F","La digestion, c'est…","Les transformations physiques et chimiques que la nourriture doit subir pour que le corps absorbe les nutriments."],
+["F","Transformations mécaniques (physiques)","Brasser et fragmenter la nourriture pour la préparer aux transformations chimiques.\n2 mécanismes : la mastication et le brassage"],
+["F","Mastication","Les dents déchiquettent et broient la nourriture sous l'action des muscles de la bouche."],
+["F","Brassage","Par leurs contractions, les muscles de l'estomac et de l'intestin grêle brassent la nourriture et la mélangent avec les sécrétions des glandes digestives."],
+["F","Transformations chimiques","Réduire les molécules complexes en molécules simples, qu'on appelle les nutriments."],
+["F","Où commence la digestion des glucides?","Dans la bouche : la salive amorce la digestion des glucides complexes."],
+["F","Où commence la digestion des protéines?","Dans l'estomac : le suc gastrique amorce la digestion des protéines."],
+["F","Qu'est-ce qui prépare les lipides à la digestion?","La bile"],
+["F","Qui termine la digestion, et où?","Le suc pancréatique et le suc intestinal, dans l'intestin grêle."],
+["F","En quoi sont décomposés les glucides, les protéines et les lipides?","Glucides → glucides simples\nProtéines → acides aminés\nLipides → acides gras et glycérol"],
+["F","Où sont absorbés les minéraux, l'eau et la plupart des vitamines?","Dans l'intestin grêle"],
+["F","Que se passe-t-il dans le gros intestin?","L'eau des résidus est absorbée; les résidus s'accumulent et sont évacués par l'anus."]];
+const Q=[
+["A","Combien de grandes catégories d'aliments le guide alimentaire canadien (2019) compte-t-il?","3","4","5","6"],
+["A","Quelle boisson le guide alimentaire canadien recommande-t-il?","L'eau","Le lait","Le jus de fruits","Les boissons sportives"],
+["A","Quelle portion de l'assiette devraient occuper les légumes et fruits?","La moitié","Le quart","Le tiers","Les trois quarts"],
+["A","Le tofu fait partie de quel groupe?","Aliments protéinés","Légumes et fruits","Aliments à grains entiers","Aucun groupe"],
+["A","L'orge fait partie de quel groupe?","Aliments à grains entiers","Aliments protéinés","Légumes et fruits","Aucun groupe"],
+["A","Combien de catégories de constituants alimentaires y a-t-il?","6","3","4","5"],
+["A","Le lactose est un glucide…","double","simple","complexe","protéiné"],
+["A","L'amidon et les fibres alimentaires sont des glucides…","complexes","simples","doubles","gras"],
+["A","Le glucose et le fructose sont des glucides…","simples","doubles","complexes","minéraux"],
+["A","Les protéines sont des chaînes de…","acides aminés","acides gras","sucres","minéraux"],
+["A","Les lipides sont constitués principalement…","d'acides gras","d'acides aminés","de glucose","de vitamines"],
+["A","Quel constituant aide à éliminer les matières fécales (grâce aux fibres)?","Les glucides","Les protéines","Les lipides","Les minéraux"],
+["A","Quel constituant sert à la construction et à la réparation des tissus?","Les protéines","Les glucides","Les vitamines","L'eau"],
+["A","Quel constituant protège les organes et isole contre le froid?","Les lipides","Les glucides","Les minéraux","Les vitamines"],
+["A","Quel constituant participe à la propagation de l'influx nerveux?","Les minéraux","Les vitamines","Les lipides","Les glucides"],
+["A","Le fer sert surtout à…","transporter l'oxygène dans le sang","isoler contre le froid","fabriquer la salive","éliminer les fèces"],
+["A","Quel constituant maintient la température corporelle?","L'eau","Les protéines","Les vitamines","Les glucides"],
+["A","La vitamine B12 est essentielle pour…","la production de globules rouges","la digestion des lipides","la mastication","l'isolation contre le froid"],
+["A","L'orange est une bonne source de vitamine…","C","A","D","B12"],
+["A","L'épinard est une bonne source de vitamine…","A","C","D","B12"],
+["N","Quel organe vient juste après le pharynx?","L'œsophage","L'estomac","La trachée","L'intestin grêle"],
+["N","Quel organe vient juste après l'estomac?","L'intestin grêle","Le gros intestin","Le rectum","L'œsophage"],
+["N","Quelle est la longueur de l'intestin grêle?","6 à 7 m","1,5 m","25 cm","15 cm"],
+["N","Quelle est la longueur du gros intestin?","1,5 m","6 à 7 m","25 cm","3 cm"],
+["N","Quelle est la longueur de l'œsophage?","25 cm","13 cm","3 cm","1,5 m"],
+["N","Comment s'appellent les muscles circulaires de l'anus?","Les sphincters","Les villosités","Les glandes","L'épiglotte"],
+["N","L'intestin grêle est constitué de…","villosités","sphincters","glandes salivaires","bile"],
+["N","Quelle est la plus grosse glande de l'organisme?","Le foie","Le pancréas","L'estomac","Les glandes salivaires"],
+["N","Quel organe fabrique (sécrète) la bile?","Le foie","La vésicule biliaire","Le pancréas","L'estomac"],
+["N","À quoi sert la vésicule biliaire?","Entreposer la bile","Fabriquer la bile","Sécréter le suc gastrique","Absorber l'eau"],
+["N","Que sécrète le pancréas?","Le suc pancréatique","La bile","La salive","Le suc gastrique"],
+["N","Que sécrètent les glandes gastriques?","Le suc gastrique, dans l'estomac","La salive, dans la bouche","La bile, dans l'intestin","Le suc intestinal, dans l'intestin"],
+["N","Où sont situées les glandes intestinales?","Au creux des villosités de l'intestin grêle","Dans la paroi de l'estomac","Derrière l'estomac","Dans la bouche"],
+["N","Lequel n'est PAS une glande?","La vésicule biliaire","Le foie","Le pancréas","Les glandes salivaires"],
+["N","Quand on avale, l'épiglotte s'abaisse pour…","fermer la trachée","bloquer les fosses nasales","ouvrir l'œsophage","produire de la salive"],
+["N","À quoi sert le rectum?","Entreposer les matières fécales jusqu'à leur élimination","Absorber les nutriments","Fabriquer la bile","Avaler les aliments"],
+["N","L'estomac est situé sous…","le poumon gauche","le poumon droit","le foie","l'intestin grêle"],
+["F","Comment s'appelle l'action d'avaler?","La déglutition","Le péristaltisme","La mastication","Le brassage"],
+["F","Les mouvements du tube digestif qui font avancer la nourriture s'appellent…","le péristaltisme","la déglutition","la mastication","l'absorption"],
+["F","Les dents qui déchiquettent et broient la nourriture, c'est…","la mastication","le brassage","la déglutition","le péristaltisme"],
+["F","Les contractions de l'estomac et de l'intestin grêle qui mélangent la nourriture aux sécrétions, c'est…","le brassage","la mastication","la déglutition","l'absorption"],
+["F","La mastication et le brassage sont des transformations…","mécaniques (physiques)","chimiques","nerveuses","hormonales"],
+["F","Réduire les molécules complexes en nutriments, ce sont des transformations…","chimiques","mécaniques","physiques","musculaires"],
+["F","Où commence la digestion des glucides?","Dans la bouche (salive)","Dans l'estomac","Dans l'intestin grêle","Dans le gros intestin"],
+["F","Où commence la digestion des protéines?","Dans l'estomac (suc gastrique)","Dans la bouche","Dans l'intestin grêle","Dans le gros intestin"],
+["F","Qu'est-ce qui prépare les lipides à la digestion?","La bile","La salive","Le suc gastrique","L'eau"],
+["F","Qu'est-ce qui termine la digestion dans l'intestin grêle?","Le suc pancréatique et le suc intestinal","La salive et la bile","Le suc gastrique","Les villosités seules"],
+["F","Les protéines sont décomposées en…","acides aminés","glucides simples","acides gras et glycérol","minéraux"],
+["F","Les lipides sont décomposés en…","acides gras et glycérol","acides aminés","glucides simples","vitamines"],
+["F","Où la majorité des nutriments sont-ils absorbés?","Dans l'intestin grêle","Dans l'estomac","Dans le gros intestin","Dans la bouche"],
+["F","Que se passe-t-il surtout dans le gros intestin?","L'eau des résidus est absorbée","Les protéines sont digérées","La bile est fabriquée","Les glucides sont décomposés"]];
+const O=["Bouche","Pharynx","Œsophage","Estomac","Intestin grêle","Gros intestin","Rectum","Anus"];
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const NAMES={A:"Aliments et constituants",N:"Organes et glandes",F:"Fonctions et digestion"};
+let ch="T";
+const pick=arr=>arr.filter(x=>ch==="T"||x[0]===ch);
+/* Sauvegarde du progrès */
+const KEY="revision-digestion-v1";
+let P={c:{},q:{}};
+try{const s=localStorage.getItem(KEY);if(s){const o=JSON.parse(s);if(o&&o.c&&o.q)P=o}}catch(e){}
+let canSave=true;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){canSave=false}}
+const cState=c=>(P.c[c[1]]||{}).s||"n"; /* m = maîtrisée, r = à revoir, n = nouvelle */
+const qState=q=>{const r=P.q[q[1]];return !r?"n":r.l?"m":"r"};
+function press(group,btn){for(const b of $$(group+" button"))b.setAttribute("aria-pressed",b===btn)}
+$("#tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;press("#tabs",b);for(const v of $$(".view"))v.classList.toggle("on",v.id===b.dataset.v);$("#chips").style.display=(b.dataset.v==="ordre"||b.dataset.v==="trucs"||b.dataset.v==="progres")?"none":"flex"});
+$("#chips").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;press("#chips",b);ch=b.dataset.c;startCards();startQuiz()});
+$("#tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b&&b.dataset.v==="progres")drawProgress()});
+
+/* Cartes-éclair */
+let deck=[],total=0,done=0;
+function startCards(){const all=pick(C),focus=$("#focus").checked;
+ const by=s=>shuf(all.filter(c=>cState(c)===s));
+ deck=[...by("r"),...by("n"),...(focus?[]:by("m"))];total=deck.length;done=0;showCard()}
+$("#focus").addEventListener("change",startCards);
+function showCard(){const card=$("#card");card.classList.remove("flip");
+ $("#fbar").style.width=(total?done/total*100:0)+"%";
+ const all=pick(C),m=all.filter(c=>cState(c)==="m").length,r=all.filter(c=>cState(c)==="r").length;
+ const saved=" · Sauvegardé : "+m+" maîtrisées, "+r+" à revoir, "+(all.length-m-r)+" nouvelles"+(canSave?"":" (sauvegarde impossible dans ce navigateur)");
+ if(!deck.length){$("#ftag").textContent="Bravo!";$("#fq").textContent=total?"Tu as passé tout le paquet.":"Aucune carte à revoir dans ce bloc. Décoche l'option pour tout revoir.";$("#fa").textContent="Touche « Recommencer » pour refaire le paquet.";$("#fstat").textContent="Paquet terminé"+saved;return}
+ const c=deck[0],st=cState(c);$("#ftag").textContent=NAMES[c[0]]+(st==="r"?" · à revoir":st==="m"?" · maîtrisée":" · nouvelle");$("#fq").textContent=c[1];$("#fa").textContent=c[2];
+ $("#fstat").textContent=done+" / "+total+" réussies dans ce paquet"+saved;}
+$("#card").addEventListener("click",()=>$("#card").classList.toggle("flip"));
+$("#knew").addEventListener("click",()=>{if(!deck.length)return;const c=deck.shift();P.c[c[1]]={s:"m"};save();done++;showCard()});
+$("#again").addEventListener("click",()=>{if(!deck.length)return;const c=deck.shift();P.c[c[1]]={s:"r"};save();deck.splice(Math.min(3,deck.length),0,c);showCard()});
+$("#restart").addEventListener("click",startCards);
+
+/* Quiz */
+let qs=[],qi=0,score=0,miss=[];
+function startQuiz(){const all=pick(Q),by=s=>shuf(all.filter(q=>qState(q)===s));
+ qs=[...by("r"),...by("n"),...by("m")].slice(0,10);qs=shuf(qs);qi=0;score=0;miss=[];showQ()}
+function showQ(){const z=$("#qz");
+ if(qi>=qs.length){const pct=Math.round(score/qs.length*100);
+  z.innerHTML=`<div class="box ${pct>=80?'g':''}"><div class="q" style="margin-top:0">${score} / ${qs.length}</div><p>${pct>=80?"Excellent! Tu es prêt.":pct>=60?"Pas mal! Revois les questions manquées.":"Continue : refais les cartes-éclair de ce bloc, puis réessaie."}</p></div>`+
+  (miss.length?`<h3>À revoir</h3>`+miss.map(m=>`<div class="box"><b>${esc(m[1])}</b><br>Bonne réponse : ${esc(m[2])}</div>`).join(""):"")+
+  `<button class="good" id="qagain">Nouveau quiz</button>`;
+  $("#qagain").addEventListener("click",startQuiz);return}
+ const q=qs[qi],opts=shuf(q.slice(2));
+ z.innerHTML=`<div class="meter"><i style="width:${qi/qs.length*100}%"></i></div><div class="small">Question ${qi+1} de ${qs.length} · ${esc(NAMES[q[0]])} · Score : ${score}</div><div class="q">${esc(q[1])}</div><div class="opts">${opts.map(o=>`<button>${esc(o)}</button>`).join("")}</div><div id="qnext"></div>`;
+ const bs=$$("#qz .opts button");
+ bs.forEach((b,i)=>b.addEventListener("click",()=>{if(z.dataset.lock==="1")return;z.dataset.lock="1";
+  const right=opts[i]===q[2];if(right)score++;else{b.classList.add("no");miss.push(q)}
+  const rec=P.q[q[1]]||{ok:0,ko:0};rec[right?"ok":"ko"]++;rec.l=right;P.q[q[1]]=rec;save();
+  bs.forEach((x,k)=>{if(opts[k]===q[2])x.classList.add("ok")});
+  $("#qnext").innerHTML=`<p style="font-weight:800;color:${right?'var(--grn)':'var(--acc)'}">${right?"Bonne réponse!":"Pas tout à fait."}</p><button class="good" id="qn">${qi+1<qs.length?"Question suivante":"Voir mon résultat"}</button>`;
+  $("#qn").addEventListener("click",()=>{qi++;showQ()});$("#qn").focus()}));
+ z.dataset.lock="0";}
+
+/* Trajet */
+let step=0,errs=0;
+function drawTube(){const pts=O.map((_,i)=>[i%2?190:110,30+i*58]);
+ let d=`M${pts[0][0]} ${pts[0][1]}`;for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i];d+=` C${a[0]} ${(a[1]+b[1])/2} ${b[0]} ${(a[1]+b[1])/2} ${b[0]} ${b[1]}`}
+ $("#tube").innerHTML=`<path d="${d}" fill="none" stroke="var(--line)" stroke-width="16" stroke-linecap="round"/>`+
+ pts.map((p,i)=>{const on=i<step;const lx=i%2?p[0]+22:p[0]-22;return `<circle cx="${p[0]}" cy="${p[1]}" r="15" fill="${on?'var(--grn)':'var(--bg)'}" stroke="${on?'var(--grn)':'var(--mut)'}" stroke-width="3"/><text x="${p[0]}" y="${p[1]+5}" text-anchor="middle" style="fill:${on?'#fff':'var(--mut)'};font-size:13px">${i+1}</text>`+(on?`<text x="${lx}" y="${p[1]+5}" text-anchor="${i%2?'start':'end'}">${esc(O[i])}</text>`:"")}).join("");}
+function startOrder(){step=0;errs=0;const p=$("#pool");p.innerHTML=shuf(O).map(o=>`<button>${esc(o)}</button>`).join("");
+ for(const b of $$("#pool button"))b.addEventListener("click",()=>{if(b.textContent===O[step]){step++;b.disabled=true;b.classList.add("good");drawTube();
+   $("#ostat").textContent=step===O.length?(errs===0?"Parfait, aucune erreur!":"Réussi avec "+errs+" erreur"+(errs>1?"s":"")+". Recommence pour viser zéro."):"Étape "+(step+1)+" : quel organe vient ensuite?"}
+  else{errs++;b.classList.remove("shake");void b.offsetWidth;b.classList.add("shake");$("#ostat").textContent="Non, ce n'est pas "+b.textContent+". Quel organe vient à l'étape "+(step+1)+"?"}});
+ $("#ostat").textContent="Étape 1 : par où entre la nourriture?";drawTube()}
+$("#oreset").addEventListener("click",startOrder);
+
+/* Mon progrès */
+function bar(label,m,r,t){const pm=t?m/t*100:0,pr=t?r/t*100:0;
+ return `<div style="margin:10px 0"><div class="row" style="justify-content:space-between"><b>${esc(label)}</b><span class="small">${m} maîtrisées · ${r} à revoir · ${t-m-r} nouvelles</span></div>
+ <div class="meter" style="height:14px;display:flex"><i style="width:${pm}%"></i><i style="width:${pr}%;background:var(--acc)"></i></div></div>`}
+function drawProgress(){let h="";
+ const allC=C.filter(c=>cState(c)==="m").length,allQ=Q.filter(q=>qState(q)==="m").length;
+ h+=`<div class="box g"><div class="q" style="margin:0">${allC} / ${C.length} cartes maîtrisées</div><p style="margin:6px 0 0">${allQ} / ${Q.length} questions de quiz réussies la dernière fois.${canSave?"":" Attention : ce navigateur bloque la sauvegarde."}</p></div>`;
+ h+=`<h3>Cartes-éclair</h3>`+["A","N","F"].map(k=>{const a=C.filter(c=>c[0]===k);return bar(NAMES[k],a.filter(c=>cState(c)==="m").length,a.filter(c=>cState(c)==="r").length,a.length)}).join("");
+ h+=`<h3>Quiz</h3>`+["A","N","F"].map(k=>{const a=Q.filter(q=>q[0]===k);return bar(NAMES[k],a.filter(q=>qState(q)==="m").length,a.filter(q=>qState(q)==="r").length,a.length)}).join("");
+ const rv=C.filter(c=>cState(c)==="r"),rq=Q.filter(q=>qState(q)==="r");
+ h+=`<h3>À revoir (${rv.length+rq.length})</h3>`+(rv.length+rq.length?`<div class="box">`+rv.map(c=>`<p style="margin:0 0 10px"><b>${esc(c[1])}</b><br>${esc(c[2]).replace(/\n/g,"<br>")}</p>`).join("")+rq.map(q=>`<p style="margin:0 0 10px"><b>${esc(q[1])}</b><br>${esc(q[2])}</p>`).join("")+`</div>`:`<p class="small">Rien à revoir pour l'instant.</p>`);
+ $("#pg").innerHTML=h}
+$("#exp").addEventListener("click",()=>{const code=btoa(unescape(encodeURIComponent(JSON.stringify(P))));$("#code").value=code;
+ try{navigator.clipboard.writeText(code).then(()=>$("#expmsg").textContent="Code copié!",()=>$("#expmsg").textContent="Code affiché ci-dessous : sélectionne-le et copie-le.")}catch(e){$("#expmsg").textContent="Code affiché ci-dessous : sélectionne-le et copie-le."}});
+$("#imp").addEventListener("click",()=>{try{const o=JSON.parse(decodeURIComponent(escape(atob($("#code").value.trim()))));if(!o||!o.c||!o.q)throw 0;P=o;save();startCards();startQuiz();drawProgress();$("#impmsg").textContent="Progrès chargé."}catch(e){$("#impmsg").textContent="Ce code n'est pas valide."}});
+let armed=false,armT;
+$("#rst").addEventListener("click",()=>{const b=$("#rst");
+ if(!armed){armed=true;b.textContent="Oui, tout effacer (impossible à annuler)";clearTimeout(armT);armT=setTimeout(()=>{armed=false;b.textContent="Effacer tout mon progrès"},5000);return}
+ armed=false;clearTimeout(armT);b.textContent="Effacer tout mon progrès";P={c:{},q:{}};save();startCards();startQuiz();drawProgress();$("#impmsg").textContent="Progrès remis à zéro."});
+startCards();startQuiz();startOrder();
+}
+</script>
+</body>
+</html>

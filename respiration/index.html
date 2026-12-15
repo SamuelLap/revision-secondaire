@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Révision : respiration et fluides</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: encourageant, clair, pour un élève de secondaire 3
+   IDEA: le chemin de l'air qu'on parcourt en jouant, comme un cahier d'exercices vivant
+   PICTURE: le trajet de l'air dessiné, qui s'allume étape par étape
+   COLOUR/TYPE: blanc, encre marine, bleu ciel en accent, vert pour réussi, rouge pour erreur; Nunito
+   LAYOUT: onglets d'activités en haut, une activité à la fois en grand */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16131d);--ink:light-dark(#14213d,#eef3fb);--mut:light-dark(#625b72,#b3abc4);
+--acc:light-dark(#1d6fd6,#6fb2ff);--bad:light-dark(#d93a2b,#ff7a63);--grn:light-dark(#178a5c,#4fd49b);--pan:light-dark(#eaf3ff,#18243a);--pan2:light-dark(#eaf7f0,#162a22);--line:light-dark(#e6e1ec,#352e42)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3.5vw,48px) max(5vw,16px)}
+.wrap{max-width:900px;margin:0 auto}
+h1{font-size:clamp(28px,5vw,42px);line-height:1.05;margin:0 0 6px;font-weight:900;text-wrap:balance}
+.sub{color:var(--mut);margin:0 0 18px}
+.tabs,.chips{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;color:inherit;cursor:pointer;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--bg);padding:8px 16px;font-weight:700}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chips{margin:14px 0 0}.chips button{min-height:40px;padding:6px 14px;font-size:15px;border-radius:999px}
+.chips button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.view{display:none}.view.on{display:block}
+.card{perspective:1200px;margin:22px 0 14px}
+.inner{position:relative;min-height:260px;transition:transform .45s;transform-style:preserve-3d;cursor:pointer}
+.flip .inner{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border-radius:20px;padding:28px;display:flex;flex-direction:column;justify-content:center;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.front{background:var(--pan);font-size:clamp(20px,3.2vw,28px);font-weight:800;line-height:1.25}
+.back{background:var(--pan2);transform:rotateY(180deg);font-size:19px;white-space:pre-line}
+.tag{font-size:13px;font-weight:800;color:var(--mut);margin-bottom:10px}
+.hint{font-size:14px;color:var(--mut);font-weight:600;margin-top:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.good{background:var(--grn);border-color:var(--grn);color:#fff}
+.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+.meter{height:10px;border-radius:9px;background:var(--line);overflow:hidden;margin:6px 0 4px}.meter i{display:block;height:100%;background:var(--grn);transition:width .3s}
+.small{font-size:14px;color:var(--mut)}
+.q{font-size:clamp(20px,3vw,26px);font-weight:800;line-height:1.25;margin:22px 0 16px}
+.opts{display:grid;gap:10px}.opts button{text-align:left;padding:12px 16px;font-weight:600}
+.opts .ok{background:var(--grn);border-color:var(--grn);color:#fff}.opts .no{background:var(--bad);border-color:var(--bad);color:#fff}
+.box{background:var(--pan);border-radius:18px;padding:20px 22px;margin:18px 0}
+.box.g{background:var(--pan2)}
+.order{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:24px;margin-top:20px;align-items:start}
+.pool{display:flex;flex-wrap:wrap;gap:10px}
+.shake{animation:sh .35s}@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+svg text{font:700 15px Nunito,sans-serif;fill:var(--ink)}
+.mn{font-size:20px;font-weight:800;line-height:1.4}.mn b{color:var(--acc);font-size:1.15em}
+.foot{font-size:13px;color:var(--mut);padding-bottom:30px}
+@media(max-width:640px){.order{grid-template-columns:1fr}.inner{min-height:300px}.face{padding:22px}}
+@media(prefers-reduced-motion:reduce){.inner{transition:none}.shake{animation:none}}
+</style>
+</head>
+<body>
+<div class="band"><div class="wrap">
+<h1>Respiration et fluides</h1>
+<p class="sub">Science, secondaire 3 · Chapitres 3 et 10. Choisis une activité, puis le bloc à réviser.</p>
+<div class="tabs" id="tabs">
+<button data-v="cartes" aria-pressed="true">Cartes-éclair</button>
+<button data-v="quiz" aria-pressed="false">Quiz</button>
+<button data-v="ordre" aria-pressed="false">Le trajet</button>
+<button data-v="trucs" aria-pressed="false">Trucs pour retenir</button>
+<button data-v="progres" aria-pressed="false">Mon progrès</button>
+</div>
+<div class="chips" id="chips">
+<button data-c="T" aria-pressed="true">Tout</button>
+<button data-c="R" aria-pressed="false">Organes de la respiration</button>
+<button data-c="E" aria-pressed="false">Inspiration et échanges gazeux</button>
+<button data-c="F" aria-pressed="false">Fluides et pression</button>
+</div>
+
+<section class="view on" id="cartes">
+<div class="card" id="card"><div class="inner"><div class="face front"><div class="tag" id="ftag"></div><div id="fq"></div><div class="hint">Touche la carte pour voir la réponse</div></div><div class="face back" id="fa"></div></div></div>
+<div class="row"><button class="good" id="knew">Je le savais</button><button class="bad" id="again">À revoir</button><button id="restart">Recommencer</button>
+<label class="small" style="display:flex;gap:8px;align-items:center;min-height:44px"><input type="checkbox" id="focus" style="width:20px;height:20px"> Seulement mes cartes à revoir et nouvelles</label></div>
+<div class="meter"><i id="fbar"></i></div><div class="small" id="fstat"></div>
+</section>
+
+<section class="view" id="quiz"><div id="qz"></div></section>
+
+<section class="view" id="ordre">
+<p>Touche les parties <b>dans l'ordre</b> où l'air les traverse, de l'entrée jusqu'aux échanges gazeux.</p>
+<div class="order"><div><div class="pool" id="pool"></div><p class="small" id="ostat"></p><button id="oreset">Mélanger et recommencer</button></div>
+<svg viewBox="0 0 300 470" id="tube" role="img" aria-label="Trajet de l'air"></svg></div>
+</section>
+
+<section class="view" id="trucs">
+<div class="box"><div class="small">Le trajet de l'air, dans l'ordre</div>
+<p class="mn"><b>N</b>euf <b>F</b>rites <b>P</b>our <b>L</b>e <b>T</b>igre <b>B</b>run, <b>B</b>ien <b>A</b>ffamé</p>
+<p>Narines · Fosses nasales · Pharynx · Larynx · Trachée · Bronches · Bronchioles · Alvéoles</p></div>
+<div class="box g"><div class="small">La règle d'or : tout le chapitre repose sur elle</div>
+<p class="mn">L'air va toujours de la <b>haute</b> pression vers la <b>basse</b> pression.</p>
+<p>Et la pression varie à l'inverse du volume : quand le volume monte, la pression baisse.</p></div>
+<div class="box"><div class="small">Inspiration ou expiration?</div>
+<div class="scroll"><table style="width:100%;border-collapse:collapse;font-size:16px">
+<tr><th style="text-align:left;padding:6px"></th><th style="text-align:left;padding:6px">Inspiration (j'inspire)</th><th style="text-align:left;padding:6px">Expiration (j'expire)</th></tr>
+<tr><td style="padding:6px"><b>Muscles</b></td><td style="padding:6px">se contractent</td><td style="padding:6px">se relâchent</td></tr>
+<tr><td style="padding:6px"><b>Côtes</b></td><td style="padding:6px">se soulèvent</td><td style="padding:6px">se rabaissent</td></tr>
+<tr><td style="padding:6px"><b>Diaphragme</b></td><td style="padding:6px">s'abaisse</td><td style="padding:6px">se relève</td></tr>
+<tr><td style="padding:6px"><b>Volume</b></td><td style="padding:6px">augmente ↑</td><td style="padding:6px">diminue ↓</td></tr>
+<tr><td style="padding:6px"><b>Pression</b></td><td style="padding:6px">diminue ↓ (plus faible qu'à l'extérieur)</td><td style="padding:6px">augmente ↑ (plus grande qu'à l'extérieur)</td></tr>
+<tr><td style="padding:6px"><b>L'air</b></td><td style="padding:6px">entre</td><td style="padding:6px">sort</td></tr>
+</table></div>
+<p class="small">Truc : à l'inspiration, tout se « gonfle » (côtes en haut, volume en haut), sauf la pression qui baisse. Dans les deux cas, l'air arrête de bouger quand les pressions sont égales.</p></div>
+<div class="box"><div class="small">Composition de l'air</div>
+<div id="air"></div>
+<p class="small">Seuls l'oxygène et le CO₂ changent : le corps garde 4 % d'oxygène et rejette 4 % de CO₂. L'azote et les gaz rares ne bougent pas.</p></div>
+<div class="box g"><div class="small">Les échanges dans l'alvéole</div>
+<p>L'<b>O₂</b> entre dans le sang, le <b>CO₂</b> sort du sang, à travers la paroi de l'alvéole, <b>par diffusion</b>.</p>
+<p class="small">Truc : « O₂ entre, CO₂ s'en va », comme les gens qui entrent et sortent par la même porte.</p></div>
+<div class="box"><div class="small">Les facteurs de la pression</div>
+<p><b>Gaz</b> : <span class="mn" style="font-size:18px"><b>N</b>os <b>T</b>igres <b>V</b>olent</span> → Nombre de particules, Température, Volume</p>
+<p><b>Liquide</b> : <span class="mn" style="font-size:18px"><b>P</b>etit <b>M</b>outon <b>P</b>longeur</span> → Profondeur, Masse volumique, Pression extérieure</p>
+<p class="small">Le seul « à l'envers » : pour un gaz, un plus <b>petit</b> volume donne une plus <b>grande</b> pression. Pour tous les autres facteurs, plus il y en a, plus la pression est grande.</p></div>
+<div class="box"><div class="small">Compressible ou pas?</div>
+<p><b>Gaz</b> = compressible (le volume peut varier) : O₂, CO₂.<br><b>Liquide</b> = incompressible (le volume ne varie pas) : sang, larmes, urine.</p>
+<p class="small">Truc : on peut écraser un ballon d'air, pas une bouteille d'eau pleine.</p></div>
+<div class="box"><div class="small">Les chiffres</div>
+<p>Pharynx 13 cm · Trachée 11 cm · Poumon gauche 2 lobes · Poumon droit 3 lobes</p></div>
+</section>
+<section class="view" id="progres">
+<div id="pg"></div>
+<div class="box"><div class="small">Sauvegarde</div>
+<p>Le progrès est gardé automatiquement dans ce navigateur, sur cet appareil. Pour le transférer vers un autre appareil, copie ton code ici, puis colle-le sur l'autre appareil.</p>
+<div class="row"><button id="exp">Copier mon code de progrès</button><span class="small" id="expmsg"></span></div>
+<textarea id="code" rows="3" style="width:100%;margin-top:12px;font:15px monospace;border-radius:12px;border:2px solid var(--line);padding:10px;background:var(--bg);color:var(--ink)" placeholder="Colle un code de progrès ici"></textarea>
+<div class="row" style="margin-top:10px"><button id="imp">Charger ce code</button><button class="bad" id="rst">Effacer tout mon progrès</button><span class="small" id="impmsg"></span></div></div>
+</section>
+<p class="foot">Contenu tiré des notes de cours de l'élève : chapitre 3 (pages 5 à 8) et chapitre 10 (pages 2 à 4).</p>
+</div></div>
+<script>
+{
+const C=[
+["R","Le système respiratoire permet…","Au corps de réaliser les échanges gazeux entre le sang et l'air ambiant."],
+["R","Le trajet de l'air, dans l'ordre","Narines → fosses nasales → pharynx → larynx → trachée → bronches → bronchioles → alvéoles"],
+["R","Fosses nasales","Cavités tapissées de poils qui relient les narines et le pharynx.\n• Leurs parois, riches en vaisseaux sanguins, réchauffent l'air inspiré.\n• Les poils filtrent l'air."],
+["R","Pharynx (gorge)","Cavité en forme d'entonnoir d'environ 13 cm. Il relie la bouche et les fosses nasales, et débouche sur l'œsophage et la trachée."],
+["R","Larynx","Partie supérieure de la trachée, constituée de cartilages. Il abrite les cordes vocales."],
+["R","Trachée","Tube constitué d'anneaux cartilagineux qui la maintiennent ouverte. Environ 11 cm, située devant l'œsophage. Elle porte des cils vibratiles."],
+["R","Bronches","Issues de la division de la trachée. Des anneaux cartilagineux les maintiennent ouvertes. À l'intérieur des poumons, elles se ramifient en bronchioles. Elles portent des cils vibratiles."],
+["R","Poumons","Organe principal de la respiration. Structure spongieuse et élastique, séparée en lobes : 2 à gauche, 3 à droite."],
+["R","Diaphragme","Muscle situé entre la cavité thoracique et la cavité abdominale, qui permet les mouvements respiratoires."],
+["R","Combien de lobes dans chaque poumon?","Poumon gauche : 2 lobes\nPoumon droit : 3 lobes"],
+["R","Quelles parties ont des anneaux cartilagineux et des cils vibratiles?","La trachée et les bronches"],
+["R","La plèvre","La membrane qui entoure le poumon."],
+["R","Alvéoles et sac alvéolaire","Au bout des bronchioles, les alvéoles sont regroupées en sacs alvéolaires. Chaque alvéole est entourée d'un réseau de capillaires sanguins."],
+["E","L'inspiration permet…","À l'air (riche en oxygène) de pénétrer dans les poumons."],
+["E","L'expiration permet…","À l'air (riche en CO₂) de sortir des poumons."],
+["E","Les 4 étapes de l'inspiration","1. Les muscles intercostaux et le diaphragme se contractent.\n2. Les côtes se soulèvent et le diaphragme s'abaisse : le volume des poumons augmente.\n3. La pression dans les poumons diminue et devient plus faible qu'à l'extérieur.\n4. L'air entre jusqu'à ce que les pressions soient égales."],
+["E","Les 4 étapes de l'expiration","1. Les muscles intercostaux et le diaphragme se relâchent.\n2. Les côtes se rabaissent et le diaphragme se relève : le volume des poumons diminue.\n3. La pression dans les poumons augmente et devient plus grande qu'à l'extérieur.\n4. L'air sort jusqu'à ce que les pressions soient égales."],
+["E","Où se produisent les échanges gazeux entre l'air et le sang?","Dans les alvéoles"],
+["E","Comment les gaz traversent-ils la paroi des alvéoles?","Par diffusion"],
+["E","Dans quel sens passent l'O₂ et le CO₂?","Le dioxygène (O₂) passe des alvéoles vers le sang.\nLe dioxyde de carbone (CO₂) passe du sang vers les alvéoles."],
+["E","Dans les poumons, le sang…","S'appauvrit en CO₂ et s'enrichit en O₂, par diffusion."],
+["E","Composition de l'air inspiré","Azote 79 %\nOxygène 20 %\nGaz rares 1 %\nCO₂ : traces"],
+["E","Composition de l'air expiré","Azote 79 %\nOxygène 16 %\nCO₂ 4 %\nGaz rares 1 %"],
+["E","Qu'est-ce qui change entre l'air inspiré et l'air expiré?","L'oxygène baisse (20 % → 16 %) et le CO₂ monte (traces → 4 %). L'azote et les gaz rares ne changent pas."],
+["F","Les fluides, c'est quoi?","Des substances capables de prendre la forme du contenant dans lequel elles se trouvent. Les gaz et les liquides sont des fluides."],
+["F","Fluide compressible","Fluide dont le volume peut varier. Les gaz sont compressibles (ex. : dioxygène, dioxyde de carbone)."],
+["F","Fluide incompressible","Fluide dont le volume ne peut pas varier. Les liquides sont incompressibles (ex. : sang, larmes, urine)."],
+["F","L'expérience des seringues fermées","Avec du gaz, le piston descend : le gaz se comprime.\nAvec de l'eau, le piston ne descend pas : l'eau ne se comprime pas."],
+["F","La pression, c'est…","La force exercée par les particules d'un fluide qui entrent en collision avec une surface. Chaque particule pousse perpendiculairement sur la surface; la somme de ces forces donne la pression."],
+["F","Les 3 facteurs qui influencent la pression d'un gaz","1. Le nombre de particules\n2. La température\n3. Le volume"],
+["F","Gaz : effet du nombre de particules","Plus il y a de particules, plus il y a de collisions : la pression est plus grande.\n(À volume et température égaux)"],
+["F","Gaz : effet de la température","Plus la température est élevée, plus les particules bougent vite et frappent souvent : la pression est plus grande."],
+["F","Gaz : effet du volume","Plus le volume est petit, plus les particules sont rapprochées et frappent souvent : la pression est plus grande."],
+["F","Les 3 facteurs qui influencent la pression d'un liquide","1. La profondeur dans le fluide\n2. La masse volumique du fluide\n3. La pression extérieure"],
+["F","Liquide : effet de la profondeur","Plus on descend, plus on ressent la pression atmosphérique et celle du fluide lui-même : la pression est plus grande."],
+["F","Liquide : effet de la masse volumique","Plus la masse volumique du fluide est élevée, plus la pression est grande."],
+["F","Liquide : effet de la pression extérieure","Plus la pression extérieure est grande, plus la pression dans le liquide est grande."],
+["F","Dans quel sens se déplace un fluide?","D'un endroit où la pression est élevée vers un endroit où elle est faible."],
+["F","Pression et volume","Ils sont inversement proportionnels :\nvolume ↑ → pression ↓\nvolume ↓ → pression ↑"],
+["F","Le lien avec la respiration","Inspiration : volume ↑, pression ↓, pression des poumons < extérieur → l'air entre.\nExpiration : volume ↓, pression ↑, pression des poumons > extérieur → l'air sort."]];
+const Q=[
+["R","Quelle est la fonction du système respiratoire?","Réaliser les échanges gazeux entre le sang et l'air ambiant","Transformer les aliments en nutriments","Pomper le sang dans tout le corps","Filtrer les déchets liquides du sang"],
+["R","Par où l'air entre-t-il en premier?","Les narines","Le larynx","La trachée","Le pharynx"],
+["R","Quelle partie vient juste après les fosses nasales?","Le pharynx","Le larynx","La trachée","Les bronches"],
+["R","Quelle partie vient juste après le larynx?","La trachée","Le pharynx","Les bronches","L'œsophage"],
+["R","La trachée se divise en…","deux bronches","deux bronchioles","trois lobes","deux alvéoles"],
+["R","Dans les poumons, les bronches se ramifient en…","bronchioles","alvéoles","capillaires","lobes"],
+["R","Au bout des bronchioles, on trouve…","les alvéoles","la plèvre","le diaphragme","le larynx"],
+["R","À quoi servent les poils des fosses nasales?","À filtrer l'air","À réchauffer l'air","À produire la voix","À garder la trachée ouverte"],
+["R","Qu'est-ce qui réchauffe l'air dans les fosses nasales?","Les vaisseaux sanguins de leurs parois","Les poils","Les cils vibratiles","Les cordes vocales"],
+["R","Quelle est la longueur du pharynx?","Environ 13 cm","Environ 11 cm","Environ 25 cm","Environ 3 cm"],
+["R","Quelle est la longueur de la trachée?","Environ 11 cm","Environ 13 cm","Environ 25 cm","Environ 1,5 m"],
+["R","Le pharynx débouche sur…","l'œsophage et la trachée","les deux bronches","le larynx et l'estomac","les deux poumons"],
+["R","Où se trouvent les cordes vocales?","Dans le larynx","Dans le pharynx","Dans la trachée","Dans les bronches"],
+["R","Qu'est-ce qui garde la trachée ouverte?","Des anneaux cartilagineux","Les cils vibratiles","Le diaphragme","La plèvre"],
+["R","Par rapport à l'œsophage, la trachée est située…","devant","derrière","en dessous","à l'intérieur"],
+["R","Quelles parties portent des cils vibratiles?","La trachée et les bronches","Les alvéoles","Le diaphragme et les côtes","Les fosses nasales seulement"],
+["R","Combien de lobes a le poumon droit?","3","2","4","1"],
+["R","Combien de lobes a le poumon gauche?","2","3","4","1"],
+["R","Les poumons ont une structure…","spongieuse et élastique","dure et rigide","musculaire et creuse","faite d'anneaux de cartilage"],
+["R","Le diaphragme est…","un muscle entre la cavité thoracique et la cavité abdominale","un os qui protège les poumons","une membrane autour du poumon","un cartilage du larynx"],
+["R","Le diaphragme permet…","les mouvements respiratoires","la production de la voix","le filtrage de l'air","les échanges gazeux"],
+["R","Comment s'appelle la membrane qui entoure le poumon?","La plèvre","Le diaphragme","L'alvéole","La bronchiole"],
+["R","Qu'est-ce qui entoure chaque alvéole?","Un réseau de capillaires sanguins","Des anneaux cartilagineux","Des poils","Des cils vibratiles"],
+["E","Où se produisent les échanges gazeux entre l'air et le sang?","Dans les alvéoles","Dans la trachée","Dans les bronches","Dans les fosses nasales"],
+["E","Comment les gaz traversent-ils la paroi des alvéoles?","Par diffusion","Par respiration cellulaire","Par digestion","Par péristaltisme"],
+["E","Le dioxygène (O₂) passe…","des alvéoles vers le sang","du sang vers les alvéoles","des bronches vers la trachée","du sang vers les bronches"],
+["E","Le dioxyde de carbone (CO₂) passe…","du sang vers les alvéoles","des alvéoles vers le sang","de la trachée vers les bronches","des alvéoles vers les capillaires"],
+["E","Dans les poumons, le sang s'enrichit en…","dioxygène (O₂)","dioxyde de carbone (CO₂)","azote","gaz rares"],
+["E","Dans les poumons, le sang s'appauvrit en…","dioxyde de carbone (CO₂)","dioxygène (O₂)","azote","eau"],
+["E","Quel gaz est le plus abondant dans l'air?","L'azote","L'oxygène","Le CO₂","Les gaz rares"],
+["E","Quel pourcentage d'oxygène y a-t-il dans l'air inspiré?","20 %","16 %","79 %","4 %"],
+["E","Quel pourcentage d'oxygène y a-t-il dans l'air expiré?","16 %","20 %","4 %","79 %"],
+["E","Quel pourcentage de CO₂ y a-t-il dans l'air expiré?","4 %","Des traces","16 %","20 %"],
+["E","Combien de CO₂ y a-t-il dans l'air inspiré?","Des traces seulement","4 %","16 %","20 %"],
+["E","Quel gaz ne change pas entre l'air inspiré et l'air expiré?","L'azote","L'oxygène","Le CO₂","Aucun : ils changent tous"],
+["E","L'inspiration permet…","à l'air riche en oxygène d'entrer dans les poumons","à l'air riche en CO₂ de sortir des poumons","au sang de quitter les poumons","aux aliments d'entrer dans l'œsophage"],
+["E","Pendant l'inspiration, les muscles intercostaux et le diaphragme…","se contractent","se relâchent","restent immobiles","se ramifient"],
+["E","Pendant l'expiration, les muscles intercostaux et le diaphragme…","se relâchent","se contractent","restent immobiles","se ramifient"],
+["E","Pendant l'inspiration, le diaphragme…","s'abaisse","se relève","ne bouge pas","se divise en deux"],
+["E","Pendant l'inspiration, les côtes…","se soulèvent","se rabaissent","ne bougent pas","se contractent vers l'intérieur"],
+["E","Pendant l'inspiration, le volume des poumons…","augmente","diminue","reste pareil","devient nul"],
+["E","Pendant l'expiration, le volume des poumons…","diminue","augmente","reste pareil","double"],
+["E","Pendant l'expiration, le diaphragme…","se relève","s'abaisse","ne bouge pas","se contracte"],
+["E","Pendant l'inspiration, la pression dans les poumons…","diminue et devient plus faible qu'à l'extérieur","augmente et devient plus grande qu'à l'extérieur","reste égale à celle de l'extérieur","augmente puis disparaît"],
+["E","Pendant l'expiration, la pression dans les poumons…","augmente et devient plus grande qu'à l'extérieur","diminue et devient plus faible qu'à l'extérieur","reste égale à celle de l'extérieur","devient nulle"],
+["E","L'air arrête d'entrer dans les poumons quand…","les pressions deviennent égales","les poumons sont complètement vides","le diaphragme se relâche","les alvéoles se ferment"],
+["E","Pourquoi l'air entre-t-il pendant l'inspiration?","La pression dans les poumons est plus faible qu'à l'extérieur","La pression dans les poumons est plus forte qu'à l'extérieur","Les cils vibratiles l'aspirent","Les poils du nez le poussent"],
+["F","Quels sont les fluides?","Les gaz et les liquides","Les solides et les liquides","Seulement les liquides","Seulement les gaz"],
+["F","Un fluide est une substance qui…","prend la forme de son contenant","garde toujours la même forme","n'a pas de masse","ne peut jamais se déplacer"],
+["F","Un fluide compressible est un fluide dont…","le volume peut varier","le volume ne peut pas varier","la forme ne change jamais","la masse peut varier"],
+["F","Un fluide incompressible est un fluide dont…","le volume ne peut pas varier","le volume peut varier","la forme ne change jamais","la température ne change pas"],
+["F","Les gaz sont…","compressibles","incompressibles","des solides","sans particules"],
+["F","Les liquides sont…","incompressibles","compressibles","des gaz","sans particules"],
+["F","Lequel est un fluide incompressible?","Le sang","Le dioxygène","Le dioxyde de carbone","L'air"],
+["F","Lequel est un fluide compressible?","Le dioxyde de carbone","Les larmes","L'urine","Le sang"],
+["F","Dans une seringue fermée remplie de gaz, on pousse le piston. Que se passe-t-il?","Le gaz se comprime : son volume diminue","Rien ne bouge","Le gaz devient liquide","Le volume du gaz augmente"],
+["F","Dans une seringue fermée remplie d'eau, on pousse le piston. Que se passe-t-il?","Le piston ne descend pas : l'eau ne se comprime pas","L'eau se comprime de moitié","L'eau devient un gaz","Le volume de l'eau augmente"],
+["F","La pression, c'est…","la force exercée par les particules d'un fluide qui frappent une surface","le nombre de particules dans un fluide","la vitesse d'un fluide","la masse d'un fluide"],
+["F","Quand une particule frappe une paroi, la force qu'elle exerce est…","perpendiculaire à la surface","parallèle à la surface","toujours vers le haut","nulle"],
+["F","Quels sont les 3 facteurs qui influencent la pression d'un gaz?","Le nombre de particules, la température, le volume","La profondeur, la masse volumique, la pression extérieure","La couleur, la masse, la forme","La vitesse, la profondeur, la couleur"],
+["F","Quels sont les 3 facteurs qui influencent la pression d'un liquide?","La profondeur, la masse volumique, la pression extérieure","Le nombre de particules, la température, le volume","La couleur, la masse, la forme","La vitesse, la température, la couleur"],
+["F","À volume et température égaux, plus il y a de particules de gaz…","plus la pression est grande","plus la pression est petite","plus le volume diminue","moins il y a de collisions"],
+["F","Si on chauffe un gaz (même volume, mêmes particules)…","les particules bougent plus vite et la pression augmente","les particules ralentissent et la pression diminue","les particules disparaissent","le gaz devient incompressible"],
+["F","Si on diminue le volume d'un gaz…","la pression augmente","la pression diminue","la pression ne change pas","le nombre de particules augmente"],
+["F","Plus on descend profondément dans un liquide…","plus la pression est grande","plus la pression est petite","plus la température augmente","plus le liquide se comprime"],
+["F","Plus la masse volumique d'un liquide est élevée…","plus la pression est grande","plus la pression est petite","plus il devient compressible","plus il monte vers la surface"],
+["F","Plus la pression extérieure est grande, la pression dans le liquide…","est plus grande","est plus petite","ne change pas","devient nulle"],
+["F","Un fluide se déplace…","d'une pression élevée vers une pression faible","d'une pression faible vers une pression élevée","toujours vers le haut","seulement quand il est chaud"],
+["F","La pression et le volume sont…","inversement proportionnels","directement proportionnels","sans aucun lien","toujours égaux"],
+["F","Si le volume augmente, la pression…","diminue","augmente","ne change pas","double"],
+["F","À l'inspiration, comment se compare la pression des poumons à la pression extérieure?","Pression des poumons < pression extérieure","Pression des poumons > pression extérieure","Elles sont toujours égales","Il n'y a pas de pression dans les poumons"],
+["F","À l'expiration, comment se compare la pression des poumons à la pression extérieure?","Pression des poumons > pression extérieure","Pression des poumons < pression extérieure","Elles sont toujours égales","Il n'y a pas de pression dans les poumons"]];
+const O=["Narines","Fosses nasales","Pharynx","Larynx","Trachée","Bronches","Bronchioles","Alvéoles"];
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const NAMES={R:"Organes de la respiration",E:"Inspiration et échanges gazeux",F:"Fluides et pression"};
+let ch="T";
+const pick=arr=>arr.filter(x=>ch==="T"||x[0]===ch);
+/* Sauvegarde du progrès */
+const KEY="revision-respiration-fluides-v1";
+let P={c:{},q:{}};
+try{const s=localStorage.getItem(KEY);if(s){const o=JSON.parse(s);if(o&&o.c&&o.q)P=o}}catch(e){}
+let canSave=true;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){canSave=false}}
+const cState=c=>(P.c[c[1]]||{}).s||"n"; /* m = maîtrisée, r = à revoir, n = nouvelle */
+const qState=q=>{const r=P.q[q[1]];return !r?"n":r.l?"m":"r"};
+function press(group,btn){for(const b of $$(group+" button"))b.setAttribute("aria-pressed",b===btn)}
+$("#tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;press("#tabs",b);for(const v of $$(".view"))v.classList.toggle("on",v.id===b.dataset.v);$("#chips").style.display=(b.dataset.v==="ordre"||b.dataset.v==="trucs"||b.dataset.v==="progres")?"none":"flex"});
+$("#chips").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;press("#chips",b);ch=b.dataset.c;startCards();startQuiz()});
+$("#tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b&&b.dataset.v==="progres")drawProgress()});
+
+/* Cartes-éclair */
+let deck=[],total=0,done=0;
+function startCards(){const all=pick(C),focus=$("#focus").checked;
+ const by=s=>shuf(all.filter(c=>cState(c)===s));
+ deck=[...by("r"),...by("n"),...(focus?[]:by("m"))];total=deck.length;done=0;showCard()}
+$("#focus").addEventListener("change",startCards);
+function showCard(){const card=$("#card");card.classList.remove("flip");
+ $("#fbar").style.width=(total?done/total*100:0)+"%";
+ const all=pick(C),m=all.filter(c=>cState(c)==="m").length,r=all.filter(c=>cState(c)==="r").length;
+ const saved=" · Sauvegardé : "+m+" maîtrisées, "+r+" à revoir, "+(all.length-m-r)+" nouvelles"+(canSave?"":" (sauvegarde impossible dans ce navigateur)");
+ if(!deck.length){$("#ftag").textContent="Bravo!";$("#fq").textContent=total?"Tu as passé tout le paquet.":"Aucune carte à revoir dans ce bloc. Décoche l'option pour tout revoir.";$("#fa").textContent="Touche « Recommencer » pour refaire le paquet.";$("#fstat").textContent="Paquet terminé"+saved;return}
+ const c=deck[0],st=cState(c);$("#ftag").textContent=NAMES[c[0]]+(st==="r"?" · à revoir":st==="m"?" · maîtrisée":" · nouvelle");$("#fq").textContent=c[1];$("#fa").textContent=c[2];
+ $("#fstat").textContent=done+" / "+total+" réussies dans ce paquet"+saved;}
+$("#card").addEventListener("click",()=>$("#card").classList.toggle("flip"));
+$("#knew").addEventListener("click",()=>{if(!deck.length)return;const c=deck.shift();P.c[c[1]]={s:"m"};save();done++;showCard()});
+$("#again").addEventListener("click",()=>{if(!deck.length)return;const c=deck.shift();P.c[c[1]]={s:"r"};save();deck.splice(Math.min(3,deck.length),0,c);showCard()});
+$("#restart").addEventListener("click",startCards);
+
+/* Quiz */
+let qs=[],qi=0,score=0,miss=[];
+function startQuiz(){const all=pick(Q),by=s=>shuf(all.filter(q=>qState(q)===s));
+ qs=[...by("r"),...by("n"),...by("m")].slice(0,10);qs=shuf(qs);qi=0;score=0;miss=[];showQ()}
+function showQ(){const z=$("#qz");
+ if(qi>=qs.length){const pct=Math.round(score/qs.length*100);
+  z.innerHTML=`<div class="box ${pct>=80?'g':''}"><div class="q" style="margin-top:0">${score} / ${qs.length}</div><p>${pct>=80?"Excellent! Tu es prêt.":pct>=60?"Pas mal! Revois les questions manquées.":"Continue : refais les cartes-éclair de ce bloc, puis réessaie."}</p></div>`+
+  (miss.length?`<h3>À revoir</h3>`+miss.map(m=>`<div class="box"><b>${esc(m[1])}</b><br>Bonne réponse : ${esc(m[2])}</div>`).join(""):"")+
+  `<button class="good" id="qagain">Nouveau quiz</button>`;
+  $("#qagain").addEventListener("click",startQuiz);return}
+ const q=qs[qi],opts=shuf(q.slice(2));
+ z.innerHTML=`<div class="meter"><i style="width:${qi/qs.length*100}%"></i></div><div class="small">Question ${qi+1} de ${qs.length} · ${esc(NAMES[q[0]])} · Score : ${score}</div><div class="q">${esc(q[1])}</div><div class="opts">${opts.map(o=>`<button>${esc(o)}</button>`).join("")}</div><div id="qnext"></div>`;
+ const bs=$$("#qz .opts button");
+ bs.forEach((b,i)=>b.addEventListener("click",()=>{if(z.dataset.lock==="1")return;z.dataset.lock="1";
+  const right=opts[i]===q[2];if(right)score++;else{b.classList.add("no");miss.push(q)}
+  const rec=P.q[q[1]]||{ok:0,ko:0};rec[right?"ok":"ko"]++;rec.l=right;P.q[q[1]]=rec;save();
+  bs.forEach((x,k)=>{if(opts[k]===q[2])x.classList.add("ok")});
+  $("#qnext").innerHTML=`<p style="font-weight:800;color:${right?'var(--grn)':'var(--bad)'}">${right?"Bonne réponse!":"Pas tout à fait."}</p><button class="good" id="qn">${qi+1<qs.length?"Question suivante":"Voir mon résultat"}</button>`;
+  $("#qn").addEventListener("click",()=>{qi++;showQ()});$("#qn").focus()}));
+ z.dataset.lock="0";}
+
+/* Trajet */
+let step=0,errs=0;
+function drawTube(){const pts=O.map((_,i)=>[i%2?190:110,30+i*58]);
+ let d=`M${pts[0][0]} ${pts[0][1]}`;for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i];d+=` C${a[0]} ${(a[1]+b[1])/2} ${b[0]} ${(a[1]+b[1])/2} ${b[0]} ${b[1]}`}
+ $("#tube").innerHTML=`<path d="${d}" fill="none" stroke="var(--line)" stroke-width="16" stroke-linecap="round"/>`+
+ pts.map((p,i)=>{const on=i<step;const lx=i%2?p[0]+22:p[0]-22;return `<circle cx="${p[0]}" cy="${p[1]}" r="15" fill="${on?'var(--grn)':'var(--bg)'}" stroke="${on?'var(--grn)':'var(--mut)'}" stroke-width="3"/><text x="${p[0]}" y="${p[1]+5}" text-anchor="middle" style="fill:${on?'#fff':'var(--mut)'};font-size:13px">${i+1}</text>`+(on?`<text x="${lx}" y="${p[1]+5}" text-anchor="${i%2?'start':'end'}">${esc(O[i])}</text>`:"")}).join("");}
+function startOrder(){step=0;errs=0;const p=$("#pool");p.innerHTML=shuf(O).map(o=>`<button>${esc(o)}</button>`).join("");
+ for(const b of $$("#pool button"))b.addEventListener("click",()=>{if(b.textContent===O[step]){step++;b.disabled=true;b.classList.add("good");drawTube();
+   $("#ostat").textContent=step===O.length?(errs===0?"Parfait, aucune erreur!":"Réussi avec "+errs+" erreur"+(errs>1?"s":"")+". Recommence pour viser zéro."):"Étape "+(step+1)+" : quelle partie vient ensuite?"}
+  else{errs++;b.classList.remove("shake");void b.offsetWidth;b.classList.add("shake");$("#ostat").textContent="Non, ce n'est pas "+b.textContent+". Quelle partie vient à l'étape "+(step+1)+"?"}});
+ $("#ostat").textContent="Étape 1 : par où entre l'air?";drawTube()}
+$("#oreset").addEventListener("click",startOrder);
+
+/* Mon progrès */
+function bar(label,m,r,t){const pm=t?m/t*100:0,pr=t?r/t*100:0;
+ return `<div style="margin:10px 0"><div class="row" style="justify-content:space-between"><b>${esc(label)}</b><span class="small">${m} maîtrisées · ${r} à revoir · ${t-m-r} nouvelles</span></div>
+ <div class="meter" style="height:14px;display:flex"><i style="width:${pm}%"></i><i style="width:${pr}%;background:var(--bad)"></i></div></div>`}
+function drawProgress(){let h="";
+ const allC=C.filter(c=>cState(c)==="m").length,allQ=Q.filter(q=>qState(q)==="m").length;
+ h+=`<div class="box g"><div class="q" style="margin:0">${allC} / ${C.length} cartes maîtrisées</div><p style="margin:6px 0 0">${allQ} / ${Q.length} questions de quiz réussies la dernière fois.${canSave?"":" Attention : ce navigateur bloque la sauvegarde."}</p></div>`;
+ h+=`<h3>Cartes-éclair</h3>`+["R","E","F"].map(k=>{const a=C.filter(c=>c[0]===k);return bar(NAMES[k],a.filter(c=>cState(c)==="m").length,a.filter(c=>cState(c)==="r").length,a.length)}).join("");
+ h+=`<h3>Quiz</h3>`+["R","E","F"].map(k=>{const a=Q.filter(q=>q[0]===k);return bar(NAMES[k],a.filter(q=>qState(q)==="m").length,a.filter(q=>qState(q)==="r").length,a.length)}).join("");
+ const rv=C.filter(c=>cState(c)==="r"),rq=Q.filter(q=>qState(q)==="r");
+ h+=`<h3>À revoir (${rv.length+rq.length})</h3>`+(rv.length+rq.length?`<div class="box">`+rv.map(c=>`<p style="margin:0 0 10px"><b>${esc(c[1])}</b><br>${esc(c[2]).replace(/\n/g,"<br>")}</p>`).join("")+rq.map(q=>`<p style="margin:0 0 10px"><b>${esc(q[1])}</b><br>${esc(q[2])}</p>`).join("")+`</div>`:`<p class="small">Rien à revoir pour l'instant.</p>`);
+ $("#pg").innerHTML=h}
+$("#exp").addEventListener("click",()=>{const code=btoa(unescape(encodeURIComponent(JSON.stringify(P))));$("#code").value=code;
+ try{navigator.clipboard.writeText(code).then(()=>$("#expmsg").textContent="Code copié!",()=>$("#expmsg").textContent="Code affiché ci-dessous : sélectionne-le et copie-le.")}catch(e){$("#expmsg").textContent="Code affiché ci-dessous : sélectionne-le et copie-le."}});
+$("#imp").addEventListener("click",()=>{try{const o=JSON.parse(decodeURIComponent(escape(atob($("#code").value.trim()))));if(!o||!o.c||!o.q)throw 0;P=o;save();startCards();startQuiz();drawProgress();$("#impmsg").textContent="Progrès chargé."}catch(e){$("#impmsg").textContent="Ce code n'est pas valide."}});
+let armed=false,armT;
+$("#rst").addEventListener("click",()=>{const b=$("#rst");
+ if(!armed){armed=true;b.textContent="Oui, tout effacer (impossible à annuler)";clearTimeout(armT);armT=setTimeout(()=>{armed=false;b.textContent="Effacer tout mon progrès"},5000);return}
+ armed=false;clearTimeout(armT);b.textContent="Effacer tout mon progrès";P={c:{},q:{}};save();startCards();startQuiz();drawProgress();$("#impmsg").textContent="Progrès remis à zéro."});
+/* Composition de l'air */
+{const A=[["Air inspiré",[["Azote",79,"#9db4d3"],["Oxygène",20,"var(--acc)"],["Gaz rares",1,"#c9b8e8"],["CO₂","traces","var(--bad)"]]],["Air expiré",[["Azote",79,"#9db4d3"],["Oxygène",16,"var(--acc)"],["Gaz rares",1,"#c9b8e8"],["CO₂",4,"var(--bad)"]]]];
+ $("#air").innerHTML=A.map(([n,g])=>`<p style="margin:10px 0 4px;font-weight:800">${n}</p><div style="display:flex;height:28px;border-radius:8px;overflow:hidden">${g.map(([k,v,c])=>`<i title="${k}" style="width:${typeof v==="number"?v:0.6}%;background:${c}"></i>`).join("")}</div><p class="small" style="margin:4px 0">${g.map(([k,v])=>`${k} ${typeof v==="number"?v+" %":v}`).join(" · ")}</p>`).join("")}
+startCards();startQuiz();startOrder();
+}
+</script>
+</body>
+</html>
